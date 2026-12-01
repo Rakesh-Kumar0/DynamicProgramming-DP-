@@ -4,42 +4,14 @@
 #include<algorithm>
 using namespace std;
 
-// recurrence function
-// bool fun(int ind, int target, vector<int> &arr){
-//     // base case
-//     if(target == 0) return true;
-//     if(ind == 0) return (arr[0] == target);
-//     bool notTake = fun(ind-1, target, arr);
-//     bool take = false;
-//     if(arr[ind] <= target){
-//         take = fun(ind-1, target - arr[ind],arr);
-//     }
-//     return take | notTake;
-// }
-
-
-// memeoization function
-// bool fun(int ind, int target, vector<int> &arr,vector<vector<int>> &dp){
-//     // base case
-//     if(target == 0) return true;
-//     if(ind == 0) return (arr[0] == target);
-//     if(dp[ind][target] != -1) return dp[ind][target];
-//     bool notTake = fun(ind-1, target, arr,dp);
-//     bool take = false;
-//     if(arr[ind] <= target){
-//         take = fun(ind-1, target - arr[ind],arr,dp);
-//     }
-//     return dp[ind][target] = take | notTake;
-// }
-
-// calling function
-// bool subsetSumToK(int n, int k, vector<int> &arr){
-//     vector<vector<int>> dp(n,vector<int>(k+1,-1));
-//     return fun(n-1,k,arr,dp);
-// }
-
 // tabulation function
-bool subsetSumToK(int n, int k, vector<int> &arr){
+bool minSubsetSumDifference(vector<int> &arr, int n){
+    int totSum = 0;
+    for(int i=0; i<n; i++){
+        totSum += arr[i];
+    }
+    int k = totSum;
+    // this will generate the tabulation table
     vector<vector<int>> dp(n,vector<int>(k+1,-1));
     // base case
     for(int i=0; i<n; i++) dp[i][0] = true;
@@ -54,7 +26,15 @@ bool subsetSumToK(int n, int k, vector<int> &arr){
             dp[ind][target] = take | notTake;
         }
     }
-    return dp[n-1][k];
+    
+    //dp[n-1][col->0...totSum]
+    int mini= 1e9;
+    for(int s1=0; s1<=totSum/2; s1++){
+        if(dp[n-1][s1] == true){
+            mini = min(mini, abs((totSum-s1)-s1));
+        }
+    }
+    return mini;
 }
 int main(){
     int n;
@@ -67,7 +47,7 @@ int main(){
     int target;
     cout<<"Enter target value : ";
     cin>>target;
-     bool result = subsetSumToK(n, target,arr);
+     bool result = minSubsetSumDifference(arr,n);
      cout<<result;
     return 0;
 }
