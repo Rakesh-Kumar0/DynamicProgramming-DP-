@@ -7,14 +7,32 @@
 using namespace std;
 
 // recurssion function
-int fun(int ind, int sum, vector<int> &arr){
-    if(sum == 0) return 1;
-    if(ind == 0) return (arr[ind] == sum);
-    int notPick = fun(ind-1, sum,arr);
+// int fun(int ind, int target, vector<int> &arr){
+//     if(target == 0) return 1;
+//     if(ind == 0) return (arr[ind] == target);
+//     int notPick = fun(ind-1, target,arr);
+//     int pick = 0;
+//     if(arr[ind] <= target) pick = fun(ind-1, target-arr[ind],arr);
+//     return notPick + pick;
+// }
+
+// memoization function
+int fun(int ind, int target, vector<int> &arr, vector<vector<int>> &dp){
+    if(target == 0) return 1;
+    if(ind == 0) return (arr[ind] == target);
+    if(dp[ind][target] != -1) return dp[ind][target];
+    int notPick = fun(ind-1, target,arr,dp);
     int pick = 0;
-    if(arr[ind] <= sum) pick = fun(ind-1, sum-arr[ind],arr);
+    if(arr[ind] <= target) pick = fun(ind-1, target-arr[ind],arr,dp);
     return notPick + pick;
 }
+
+int findWays(vector<int> &arr, int target){
+    int n = arr.size();
+    vector<vector<int>> dp(n, vector<int>(target+1,-1));
+    return fun(n-1, target, arr,dp);
+}
+
 int main(){
     int n;
     cout<<"Enter number of element in array : ";
@@ -27,7 +45,7 @@ int main(){
     int target;
     cout<<"Enter value of target : ";
     cin>>target;
-    int result = fun(n-1,target, arr);
+    int result = findWays(arr, target);
     cout<<result;
     return 0;
 }
