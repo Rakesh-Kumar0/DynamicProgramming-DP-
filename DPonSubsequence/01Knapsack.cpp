@@ -7,20 +7,35 @@
 using namespace std;
 
 // recurssion function
-int fun(int idx, int maxWeight,vector<int> &wt, vector<int> &val){
+// int fun(int idx, int maxWeight,vector<int> &wt, vector<int> &val){
+//     if(idx == 0){
+//         if(wt[0] <= maxWeight) return val[0];
+//         else return 0;
+//     }
+//     int notTake = 0 + fun(idx-1,maxWeight,wt,val);
+//     int take = INT_MIN;
+//     if(wt[idx] <= maxWeight) take = val[idx] + fun(idx-1,maxWeight-wt[idx],wt,val);
+
+//     return max(notTake, take);
+// }
+
+// memoization function
+int fun(int idx, int maxWeight,vector<int> &wt, vector<int> &val,vector<vector<int>> &dp){
     if(idx == 0){
         if(wt[0] <= maxWeight) return val[0];
         else return 0;
     }
-    int notTake = 0 + fun(idx-1,maxWeight,wt,val);
+    if(dp[idx][maxWeight] != -1) return dp[idx][maxWeight];
+    int notTake = 0 + fun(idx-1,maxWeight,wt,val,dp);
     int take = INT_MIN;
-    if(wt[idx] <= maxWeight) take = val[idx] + fun(idx-1,maxWeight-wt[idx],wt,val);
+    if(wt[idx] <= maxWeight) take = val[idx] + fun(idx-1,maxWeight-wt[idx],wt,val,dp);
 
-    return max(notTake, take);
+    return dp[idx][maxWeight] = max(notTake, take);
 }
 
 int knapsack(vector<int> &wt, vector<int> &val, int n, int maxWeight){
-    return fun(n-1,maxWeight,wt,val);
+    vector<vector<int>> dp(n,vector<int>(maxWeight+1,-1));
+    return fun(n-1,maxWeight,wt,val,dp);
 
 }
 int main(){
